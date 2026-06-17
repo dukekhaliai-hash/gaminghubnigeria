@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Users - Gaming Hub Nigeria{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+    <div class="page-header">
+        <h1 class="page-title">Users</h1>
+        <div class="filter-bar">
+            <form method="GET" class="filter-form">
+                <select name="game" onchange="this.form.submit()" class="form-select">
+                    <option value="">All Games</option>
+                    {% for game_value, game_name in games %}
+                    <option value="{{ game_value }}" {% if game_filter==game_value %}selected{% endif %}>
+                        {{ game_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+    </div>
+
+    <div class="users-cards-horizontal">
+        {% for user in users %}
+        <div class="user-card-horizontal liquid-glass">
+            <img src="{{ url_for('static', filename='uploads/' + user.profile_photo) }}" alt=""
+                class="user-card-avatar">
+            <div class="user-card-info">
+                <span class="user-card-name">{{ user.username }}</span>
+                <span class="user-card-game">{{ user.game }}</span>
+                <span class="role-badge role-{{ user.role }}">{{ user.role }}</span>
+            </div>
+            <div class="user-card-actions">
+                <a href="{{ url_for('auth.profile', username=user.username) }}" class="btn btn-sm btn-text">View</a>
+                {% if not user.is_admin() or current_user.is_super_admin() %}
+                {% if user.is_blocked %}
+                <form method="POST" action="{{ url_for('admin.unblock_user', user_id=user.id) }}" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-success">Unblock</button>
+                </form>
+                {% else %}
+                <form method="POST" action="{{ url_for('admin.block_user', user_id=user.id) }}" class="inline-form"
+                    onsubmit="return confirm('Block {{ user.username }}?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-danger">Block</button>
+                </form>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

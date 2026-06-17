@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}{% if query %}Search: {{ query }}{% else %}Search{% endif %} - Gaming Hub Nigeria{% endblock %}
+
+{% block content %}
+<div class="search-page">
+    <div class="page-header">
+        <h1 class="page-title">Search</h1>
+    </div>
+    
+    <!-- Search Form -->
+    <form action="{{ url_for('main.search') }}" method="GET" class="search-form-large">
+        <input type="text" name="q" class="search-input" placeholder="Search videos or users..." 
+               value="{{ query }}" autofocus>
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+    
+    {% if query %}
+        <p class="search-results-info">Results for "{{ query }}"</p>
+        
+        <!-- User Results (shown first) -->
+        {% if user_results is defined %}
+            <h2 class="section-title">Users ({{ user_results|length }})</h2>
+            {% if user_results %}
+                <div class="users-list">
+                    {% for user in user_results %}
+                        <a href="{{ url_for('auth.profile', username=user.username) }}" class="user-card liquid-glass">
+                            <img src="{{ url_for('static', filename='uploads/' + user.profile_photo) }}" 
+                                 alt="{{ user.username }}" class="user-avatar">
+                            <div class="user-info">
+                                <span class="user-name">{{ user.username }}</span>
+                                <span class="user-game">{{ user.game }}</span>
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state liquid-glass">
+                    <p>No users found matching "{{ query }}"</p>
+                </div>
+            {% endif %}
+        {% endif %}
+        
+        <!-- Video Results -->
+        {% if video_results is defined %}
+            <h2 class="section-title">Videos ({{ video_results|length }})</h2>
+            {% if video_results %}
+                <div class="video-grid">
+                    {% for video in video_results %}
+                        <div class="video-card liquid-glass">
+                            <a href="{{ url_for('main.video', video_id=video.id) }}" class="card-thumbnail">
+                                <img src="{{ video.get_thumbnail() }}" alt="{{ video.title }}" loading="lazy">
+                                {% if video.is_live %}
+                                    <span class="live-badge">LIVE</span>
+                                {% endif %}
+                            </a>
+                            <div class="card-body">
+                                <h3 class="card-title">
+                                    <a href="{{ url_for('main.video', video_id=video.id) }}">
+                                        {{ video.title[:60] }}{% if video.title|length > 60 %}...{% endif %}
+                                    </a>
+                                </h3>
+                                <div class="card-meta">
+                                    <span>by {{ video.author.username }}</span>
+                                    <span>{{ video.game }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state liquid-glass">
+                    <p>No videos found matching "{{ query }}"</p>
+                </div>
+            {% endif %}
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

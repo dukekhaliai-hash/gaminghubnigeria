@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Create Notice - Gaming Hub Nigeria{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+    <div class="page-header">
+        <h1 class="page-title">&#128227; Create Notice</h1>
+        <p class="page-subtitle">Post an announcement for all users</p>
+    </div>
+
+    <div class="message-compose liquid-glass">
+        <form method="POST" action="{{ url_for('admin.create_notice') }}" class="auth-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label class="form-label" for="title">Title *</label>
+                <input type="text" name="title" id="title" class="form-input" required maxlength="200">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="content">Content</label>
+                <textarea name="content" id="content" class="form-textarea" rows="6" maxlength="5000"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="media_type">Media Type</label>
+                <select name="media_type" id="media_type" class="form-select">
+                    <option value="">None</option>
+                    <option value="image">Image (URL)</option>
+                    <option value="video">Video (URL)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="media_url">Media URL (Image or Video link)</label>
+                <input type="url" name="media_url" id="media_url" class="form-input" placeholder="https://...">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="audio_url">Audio URL (Optional - plays with media)</label>
+                <input type="url" name="audio_url" id="audio_url" class="form-input" placeholder="https://...">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Publish Notice</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

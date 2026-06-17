@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Send Messages - Gaming Hub Nigeria{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+    <div class="page-header">
+        <h1 class="page-title">Send Messages</h1>
+        <p class="page-subtitle">Send messages to users</p>
+    </div>
+
+    <div class="message-compose liquid-glass">
+        <form method="POST" action="{{ url_for('admin.messages') }}" class="auth-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label class="form-label">Recipient Type</label>
+                <select name="recipient_type" id="recipientType" class="form-select" onchange="toggleRecipients()">
+                    <option value="individual">Individual User</option>
+                    <option value="batch">Selected Users</option>
+                    <option value="all">All Users</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="individualSelect">
+                <label class="form-label">Select User</label>
+                <select name="user_id" class="form-select">
+                    <option value="">Choose a user...</option>
+                    {% for user in users %}
+                    <option value="{{ user.id }}">{{ user.username }} ({{ user.game }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" id="batchSelect" style="display: none;">
+                <label class="form-label">Select Users (Hold Ctrl/Cmd to select multiple)</label>
+                <select name="user_ids" multiple class="form-select" size="10">
+                    {% for user in users %}
+                    <option value="{{ user.id }}">{{ user.username }} ({{ user.game }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" id="gameFilter" style="display: none;">
+                <label class="form-label">Filter by Game (optional)</label>
+                <select name="game_filter" class="form-select">
+                    <option value="">All Games</option>
+                    {% for game_value, game_name in games %}
+                    <option value="{{ game_value }}">{{ game_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="subject">Subject *</label>
+                <input type="text" name="subject" id="subject" class="form-input" required maxlength="200">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="content">Message *</label>
+                <textarea name="content" id="content" class="form-textarea" rows="8" required
+                    maxlength="5000"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Send Message</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function toggleRecipients() {
+        const type = document.getElementById('recipientType').value;
+        document.getElementById('individualSelect').style.display = type === 'individual' ? 'block' : 'none';
+        document.getElementById('batchSelect').style.display = type === 'batch' ? 'block' : 'none';
+        document.getElementById('gameFilter').style.display = type === 'all' ? 'block' : 'none';
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Gaming Hub Nigeria{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="page-header">
+        <h1 class="page-title">My Dashboard</h1>
+        <p class="page-subtitle">Overview of your Gaming Hub activity</p>
+    </div>
+    
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card liquid-glass">
+            <div class="stat-icon">&#127909;</div>
+            <div class="stat-value">{{ my_videos|length }}</div>
+            <div class="stat-label">Videos</div>
+        </div>
+        <div class="stat-card liquid-glass">
+            <div class="stat-icon">&#10084;</div>
+            <div class="stat-value">{{ total_likes }}</div>
+            <div class="stat-label">Total Likes</div>
+        </div>
+        <div class="stat-card liquid-glass">
+            <div class="stat-icon">&#128172;</div>
+            <div class="stat-value">{{ total_comments }}</div>
+            <div class="stat-label">Comments</div>
+        </div>
+        <div class="stat-card liquid-glass">
+            <div class="stat-icon">&#128065;</div>
+            <div class="stat-value">{{ total_views }}</div>
+            <div class="stat-label">Views</div>
+        </div>
+        <div class="stat-card liquid-glass">
+            <div class="stat-icon">&#127801;</div>
+            <div class="stat-value">{{ current_user.roses }}</div>
+            <div class="stat-label">Roses</div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <h2 class="section-title">Quick Actions</h2>
+        <div class="action-buttons">
+            <a href="{{ url_for('main.post_video') }}" class="action-card liquid-glass">
+                <span class="action-icon">&#127909;</span>
+                <span class="action-text">Post Video</span>
+            </a>
+            <a href="{{ url_for('main.topup') }}" class="action-card liquid-glass">
+                <span class="action-icon">&#127801;</span>
+                <span class="action-text">Top Up</span>
+            </a>
+            <a href="{{ url_for('main.withdraw') }}" class="action-card liquid-glass">
+                <span class="action-icon">&#128176;</span>
+                <span class="action-text">Withdraw</span>
+            </a>
+            <a href="{{ url_for('auth.edit_profile') }}" class="action-card liquid-glass">
+                <span class="action-icon">&#9881;</span>
+                <span class="action-text">Edit Profile</span>
+            </a>
+            <a href="{{ url_for('main.inbox') }}" class="action-card liquid-glass">
+                <span class="action-icon">&#128232;</span>
+                <span class="action-text">Inbox</span>
+            </a>
+            <a href="{{ url_for('main.notices') }}" class="action-card liquid-glass">
+                <span class="action-icon">&#128227;</span>
+                <span class="action-text">Notices</span>
+            </a>
+            <a href="{{ url_for('auth.profile', username=current_user.username) }}" class="action-card liquid-glass">
+                <span class="action-icon">&#128100;</span>
+                <span class="action-text">My Profile</span>
+            </a>
+        </div>
+    </div>
+    
+    <!-- My Videos -->
+    <div class="my-videos">
+        <h2 class="section-title">My Videos</h2>
+        
+        {% if my_videos %}
+            <div class="video-grid">
+                {% for video in my_videos %}
+                    <div class="video-card liquid-glass">
+                        <a href="{{ url_for('main.video', video_id=video.id) }}" class="card-thumbnail">
+                            <img src="{{ video.get_thumbnail() }}" alt="{{ video.title }}" loading="lazy">
+                            {% if video.is_live %}
+                                <span class="live-badge">LIVE</span>
+                            {% endif %}
+                        </a>
+                        <div class="card-body">
+                            <h3 class="card-title">
+                                <a href="{{ url_for('main.video', video_id=video.id) }}">
+                                    {{ video.title[:50] }}{% if video.title|length > 50 %}...{% endif %}
+                                </a>
+                            </h3>
+                            <div class="card-stats">
+                                <span>&#10084; {{ video.like_count() }}</span>
+                                <span>&#128172; {{ video.comment_count() }}</span>
+                                <span>&#128065; {{ video.views }}</span>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state liquid-glass">
+                <div class="empty-icon">&#127909;</div>
+                <h3>No videos yet</h3>
+                <a href="{{ url_for('main.post_video') }}" class="btn btn-primary">Post Your First Video</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

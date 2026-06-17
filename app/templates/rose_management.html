@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Rose Management - Gaming Hub Nigeria{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+    <div class="page-header">
+        <h1 class="page-title">&#127801; Rose Management</h1>
+        <p class="page-subtitle">Add or remove roses from any user</p>
+    </div>
+
+    <!-- Search -->
+    <div class="filters-bar liquid-glass">
+        <form method="GET" class="filters-form">
+            <input type="text" name="search" class="form-input" placeholder="Search users by username..."
+                value="{{ search }}" style="flex: 1; max-width: 400px;">
+            <button type="submit" class="btn btn-primary">Search</button>
+            {% if search %}
+            <a href="{{ url_for('super_admin.rose_management') }}" class="btn btn-text">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Users Table -->
+    <div class="users-table-wrapper liquid-glass">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Game</th>
+                    <th>Role</th>
+                    <th>Current Roses</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>
+                        <div class="table-user">
+                            <img src="{{ url_for('static', filename='uploads/' + user.profile_photo) }}" alt=""
+                                class="table-avatar">
+                            <div>
+                                <span class="table-username">{{ user.username }}</span>
+                                <span class="table-email">{{ user.email }}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ user.game }}</td>
+                    <td><span class="role-badge role-{{ user.role }}">{{ user.role }}</span></td>
+                    <td><strong style="color: var(--neon-pink);">{{ user.roses }} &#127801;</strong></td>
+                    <td>
+                        <form method="POST" action="{{ url_for('super_admin.manage_roses', user_id=user.id) }}"
+                            class="inline-form rose-form">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="number" name="amount" class="form-input form-input-sm" placeholder="Amount"
+                                min="1" required style="width: 100px;">
+                            <button type="submit" name="action" value="add" class="btn btn-sm btn-success">+
+                                Add</button>
+                            <button type="submit" name="action" value="deduct" class="btn btn-sm btn-danger">-
+                                Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if not users %}
+    <div class="empty-state liquid-glass">
+        <p>No users found.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

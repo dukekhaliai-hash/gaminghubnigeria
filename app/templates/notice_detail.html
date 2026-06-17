@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}{{ notice.title }} - Notice{% endblock %}
+
+{% block content %}
+<div class="notice-detail-page">
+    <div class="page-header">
+        <h1 class="page-title">{{ notice.title }}</h1>
+        <p class="page-subtitle">By {{ notice.created_by.username }} &bull; {{ notice.created_at.strftime('%b %d, %Y
+            %H:%M') }}</p>
+    </div>
+
+    <div class="notice-content liquid-glass" style="padding: 1.5rem;">
+        {% if notice.media_type == 'image' and notice.media_url %}
+        <div style="margin-bottom: 1rem; text-align: center;">
+            <img src="{{ notice.media_url }}" alt="{{ notice.title }}"
+                style="max-width: 100%; border-radius: var(--radius-md);">
+        </div>
+        {% elif notice.media_type == 'video' and notice.media_url %}
+        <div style="margin-bottom: 1rem;">
+            <video controls style="width: 100%; border-radius: var(--radius-md);" autoplay>
+                <source src="{{ notice.media_url }}">
+            </video>
+        </div>
+        {% endif %}
+
+        {% if notice.audio_url %}
+        <div style="margin-bottom: 1rem;">
+            <audio controls autoplay style="width: 100%;">
+                <source src="{{ notice.audio_url }}">
+            </audio>
+        </div>
+        {% endif %}
+
+        <div style="color: var(--text-secondary); line-height: 1.8; font-size: 1rem; white-space: pre-wrap;">
+            {{ notice.content }}
+        </div>
+
+        <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+            <a href="{{ url_for('main.notices') }}" class="btn btn-text">&larr; Back to Notices</a>
+            {% if current_user.is_authenticated and (current_user.is_super_admin() or (current_user.is_admin() and
+            notice.created_by_id == current_user.id)) %}
+            <form method="POST" action="{{ url_for('admin.delete_notice', notice_id=notice.id) }}" class="inline-form"
+                style="float: right;" onsubmit="return confirm('Delete this notice?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-danger">Delete Notice</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Edit User - Gaming Hub Nigeria{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card liquid-glass">
+        <div class="auth-header">
+            <h1 class="auth-title">Edit User: {{ user.username }}</h1>
+            <p class="auth-subtitle">Super Admin - Edit any user profile</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.admin_edit_user', user_id=user.id) }}" class="auth-form"
+            enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group form-photo-preview">
+                <img src="{{ url_for('static', filename='uploads/' + user.profile_photo) }}" alt="Current photo"
+                    class="photo-preview" id="photoPreview">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Profile Photo</label>
+                <input type="file" name="profile_photo" class="form-input" accept="image/*"
+                    onchange="previewPhoto(this)">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Username *</label>
+                <input type="text" name="username" class="form-input" value="{{ user.username }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Email *</label>
+                <input type="email" name="email" class="form-input" value="{{ user.email }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Bio</label>
+                <textarea name="bio" class="form-textarea" rows="3">{{ user.bio or '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">New Password (leave blank to keep current)</label>
+                <input type="password" name="password" class="form-input" placeholder="Enter new password if changing">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Current Game: {{ user.game }}</label>
+                <select name="game" class="form-select">
+                    {% for game_value, game_name in games %}
+                    <option value="{{ game_value }}" {% if user.game==game_value %}selected{% endif %}>
+                        {{ game_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Role: {{ user.role }}</label>
+                <select name="role" class="form-select">
+                    <option value="user" {% if user.role=='user' %}selected{% endif %}>User</option>
+                    <option value="admin" {% if user.role=='admin' %}selected{% endif %}>Admin</option>
+                    <option value="super_admin" {% if user.role=='super_admin' %}selected{% endif %}>Super Admin
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Roses Balance</label>
+                <input type="number" name="roses" class="form-input" value="{{ user.roses }}" min="0">
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary btn-full">Update User</button>
+            </div>
+        </form>
+
+        <div class="auth-footer">
+            <a href="{{ url_for('super_admin.users') }}" class="btn btn-text">Back to Users</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function previewPhoto(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById('photoPreview').src = e.target.result;
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Purchase {{ package }} Roses - Gaming Hub Nigeria{% endblock %}
+
+{% block content %}
+<div class="topup-page">
+    <div class="page-header">
+        <h1 class="page-title">Complete Your Purchase</h1>
+        <p class="page-subtitle">You're buying {{ package }} roses for &#8358;{{ price }}</p>
+    </div>
+    
+    <div class="contact-info-section liquid-glass">
+        <h3>Payment Instructions</h3>
+        <p class="contact-info-text">{{ contact_info }}</p>
+        <div class="contact-actions">
+            <p>Contact the admin with your selected package to complete the purchase.</p>
+            <a href="{{ url_for('main.inbox') }}" class="btn btn-outline">Check Inbox for Confirmation</a>
+        </div>
+        <div style="margin-top: 1.5rem;">
+            <a href="{{ url_for('main.topup') }}" class="btn btn-text">&larr; Back to Packages</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

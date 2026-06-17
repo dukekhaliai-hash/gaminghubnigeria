@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile - Gaming Hub Nigeria{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card liquid-glass">
+        <div class="auth-header">
+            <h1 class="auth-title">Edit Profile</h1>
+            <p class="auth-subtitle">Update your profile information</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('auth.edit_profile') }}" class="auth-form" enctype="multipart/form-data" novalidate>
+            {{ form.hidden_tag() }}
+            
+            <!-- Current Cover Photo -->
+            <div class="form-group form-photo-preview">
+                <p class="form-label">Current Cover Photo</p>
+                <img src="{{ url_for('static', filename='uploads/' + current_user.cover_photo) }}" 
+                     alt="Cover" style="width: 100%; height: 120px; object-fit: cover; border-radius: var(--radius-sm);">
+            </div>
+            
+            <div class="form-group">
+                {{ form.cover_photo.label(class="form-label") }}
+                {{ form.cover_photo(class="form-input", accept="image/*") }}
+                {% if form.cover_photo.errors %}
+                    <div class="form-error">
+                        {% for error in form.cover_photo.errors %}{{ error }}{% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <!-- Current Profile Photo -->
+            <div class="form-group form-photo-preview">
+                <img src="{{ url_for('static', filename='uploads/' + current_user.profile_photo) }}" 
+                     alt="Current photo" class="photo-preview" id="photoPreview">
+            </div>
+            
+            <div class="form-group">
+                {{ form.profile_photo.label(class="form-label") }}
+                {{ form.profile_photo(class="form-input", accept="image/*", onchange="previewPhoto(this)") }}
+                {% if form.profile_photo.errors %}
+                    <div class="form-error">
+                        {% for error in form.profile_photo.errors %}{{ error }}{% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                {{ form.username.label(class="form-label") }}
+                {{ form.username(class="form-input", placeholder="Your username") }}
+                {% if form.username.errors %}
+                    <div class="form-error">
+                        {% for error in form.username.errors %}{{ error }}{% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-input" value="{{ current_user.email }}" disabled 
+                       title="Email cannot be changed">
+                <small class="form-hint">Email cannot be changed</small>
+            </div>
+            
+            <div class="form-group">
+                {{ form.bio.label(class="form-label") }}
+                {{ form.bio(class="form-textarea", placeholder="Tell us about yourself", rows="4") }}
+                {% if form.bio.errors %}
+                    <div class="form-error">
+                        {% for error in form.bio.errors %}{{ error }}{% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                {{ form.password.label(class="form-label") }}
+                {{ form.password(class="form-input", placeholder="Leave blank to keep current", type="password") }}
+                {% if form.password.errors %}
+                    <div class="form-error">
+                        {% for error in form.password.errors %}{{ error }}{% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                {{ form.confirm_password.label(class="form-label") }}
+                {{ form.confirm_password(class="form-input", placeholder="Confirm new password", type="password") }}
+                {% if form.confirm_password.errors %}
+                    <div class="form-error">
+                        {% for error in form.confirm_password.errors %}{{ error }}{% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                {{ form.submit(class="btn btn-primary btn-full") }}
+            </div>
+        </form>
+        
+        <div class="auth-footer">
+            <a href="{{ url_for('auth.profile', username=current_user.username) }}" class="btn btn-text">Back to Profile</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function previewPhoto(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('photoPreview').src = e.target.result;
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+{% endblock %}

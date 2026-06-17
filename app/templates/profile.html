@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}{{ user.username }} - Gaming Hub Nigeria{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+    <!-- Profile Header -->
+    <div class="profile-header liquid-glass">
+        <div class="profile-cover"></div>
+        <div class="profile-info">
+            <img src="{{ url_for('static', filename='uploads/' + user.profile_photo) }}" alt="{{ user.username }}"
+                class="profile-avatar">
+            <div class="profile-details">
+                <h1 class="profile-username">{{ user.username }}</h1>
+                <span class="profile-game">{{ user.game }}</span>
+                {% if user.bio %}
+                <p class="profile-bio">{{ user.bio }}</p>
+                {% endif %}
+                <span class="profile-joined">Joined {{ user.created_at.strftime('%B %Y') }}</span>
+
+                {% if current_user.is_authenticated and current_user.is_super_admin() %}
+                <div class="admin-info">
+                    <span class="admin-roses">&#127801; Total Roses: {{ total_roses }}</span>
+                    <span class="admin-role">Role: {{ user.role }}</span>
+                </div>
+                {% endif %}
+            </div>
+            <div class="profile-actions">
+                {% if can_edit %}
+                <a href="{{ url_for('auth.edit_profile') }}" class="btn btn-outline">Edit Profile</a>
+                {% endif %}
+                {% if current_user.is_authenticated and current_user.id != user.id %}
+                <button class="btn btn-gift" onclick="openGiftModal({{ user.id }}, null)">
+                    &#127801; Gift Roses
+                </button>
+                {% endif %}
+                {% if current_user.is_authenticated and current_user.id == user.id %}
+                <a href="{{ url_for('main.withdraw') }}" class="btn btn-primary">Withdraw</a>
+                {% endif %}
+                {% if can_block %}
+                {% if is_blocked %}
+                <form method="POST" action="{{ url_for('auth.unblock_user', user_id=user.id) }}" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-text">Unblock</button>
+                </form>
+                {% else %}
+                <form method="POST" action="{{ url_for('auth.block_user', user_id=user.id) }}" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger btn-sm">Block</button>
+                </form>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- User's Videos -->
+    <div class="profile-videos">
+        <h2 class="section-title">Videos by {{ user.username }}</h2>
+
+        {% if videos %}
+        <div class="video-grid">
+            {% for video in videos %}
+            <div class="video-card liquid-glass">
+                <a href="{{ url_for('main.video', video_id=video.id) }}" class="card-thumbnail">
+                    <img src="{{ video.get_thumbnail() }}" alt="{{ video.title }}" loading="lazy">
+                    {% if video.is_live %}
+                    <span class="live-badge">LIVE</span>
+                    {% endif %}
+                    <div class="play-overlay">
+                        <span class="play-icon">&#9654;</span>
+                    </div>
+                </a>
+                <div class="card-body">
+                    <h3 class="card-title">
+                        <a href="{{ url_for('main.video', video_id=video.id) }}">
+                            {{ video.title[:60] }}{% if video.title|length > 60 %}...{% endif %}
+                        </a>
+                    </h3>
+                    <div class="card-stats">
+                        <span class="stat">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                            </svg>
+                            {{ video.like_count() }}
+                        </span>
+                        <span class="stat">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                            </svg>
+                            {{ video.comment_count() }}
+                        </span>
+                        <span class="stat">&#128065; {{ video.views }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state liquid-glass">
+            <div class="empty-icon">&#127916;</div>
+            <h3>No videos yet</h3>
+            {% if current_user.is_authenticated and current_user.id == user.id %}
+            <a href="{{ url_for('main.post_video') }}" class="btn btn-primary">Post Your First Video</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Gift Modal -->
+<div class="modal" id="giftModal">
+    <div class="modal-backdrop" onclick="closeGiftModal()"></div>
+    <div class="modal-content liquid-glass">
+        <div class="modal-header">
+            <h3>Send Roses &#127801;</h3>
+            <button class="modal-close" onclick="closeGiftModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>Your balance: <span id="giftBalance">{{ current_user.roses if current_user.is_authenticated else 0
+                    }}</span> &#127801;</p>
+            <div class="form-group">
+                <label class="form-label">Amount</label>
+                <input type="number" id="giftAmount" class="form-input" min="1"
+                    max="{{ current_user.roses if current_user.is_authenticated else 0 }}" value="1">
+            </div>
+            <button class="btn btn-primary btn-full" onclick="sendGift()">Send Gift</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentGiftReceiver = null;
+    let currentGiftVideo = null;
+
+    function getCsrfToken() {
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        return meta ? meta.getAttribute('content') : '';
+    }
+
+    function openGiftModal(receiverId, videoId) {
+        currentGiftReceiver = receiverId;
+        currentGiftVideo = videoId;
+        document.getElementById('giftModal').classList.add('active');
+    }
+
+    function closeGiftModal() {
+        document.getElementById('giftModal').classList.remove('active');
+        currentGiftReceiver = null;
+        currentGiftVideo = null;
+    }
+
+    function sendGift() {
+        const amount = parseInt(document.getElementById('giftAmount').value);
+        if (!amount || amount <= 0) {
+            alert('Please enter a valid amount.');
+            return;
+        }
+
+        fetch('/api/gift', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            },
+            body: JSON.stringify({
+                receiver_id: currentGiftReceiver,
+                video_id: currentGiftVideo,
+                amount: amount
+            })
+        })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('giftBalance').textContent = data.remaining_roses;
+                    document.getElementById('giftAmount').max = data.remaining_roses;
+                    alert(data.message);
+                    closeGiftModal();
+                } else {
+                    alert(data.error || 'Failed to send gift.');
+                }
+            });
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeGiftModal();
+    });
+</script>
+{% endblock %}

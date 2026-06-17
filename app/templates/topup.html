@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Top Up Roses - Gaming Hub Nigeria{% endblock %}
+
+{% block content %}
+<div class="topup-page">
+    <div class="page-header">
+        <h1 class="page-title">Top Up Roses &#127801;</h1>
+        <p class="page-subtitle">Purchase roses to gift to content creators</p>
+    </div>
+    
+    <div class="rose-balance-card liquid-glass">
+        <span class="balance-label">Your Current Balance</span>
+        <span class="balance-value">{{ current_user.roses }} &#127801;</span>
+    </div>
+    
+    <div class="rose-packages">
+        {% for package in rose_packages %}
+            <a href="{{ url_for('main.purchase', package=package) }}" class="rose-package liquid-glass" style="text-decoration: none; color: inherit;">
+                <div class="package-roses">{{ package }} &#127801;</div>
+                <div class="package-price">&#8358;{{ rose_prices[package] }}</div>
+                <span class="btn btn-primary btn-full">Select</span>
+            </a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

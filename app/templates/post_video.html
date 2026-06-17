@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Post Video - Gaming Hub Nigeria{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card liquid-glass">
+        <div class="auth-header">
+            <h1 class="auth-title">Post a Video</h1>
+            <p class="auth-subtitle">Share your gaming content with the community</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('main.post_video') }}" class="auth-form" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label class="form-label" for="title">Video Title *</label>
+                <input type="text" name="title" id="title" class="form-input" placeholder="Enter video title"
+                    maxlength="200" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="description">Description</label>
+                <textarea name="description" id="description" class="form-textarea"
+                    placeholder="Describe your video (optional)" rows="4" maxlength="2000"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="platform">Platform *</label>
+                <select name="platform" id="platform" class="form-select" required>
+                    <option value="youtube">YouTube</option>
+                    <option value="instagram">Instagram (Reels/Posts)</option>
+                    <option value="tiktok">TikTok</option>
+                    <option value="facebook">Facebook (Videos/Reels)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="video_url">Video URL *</label>
+                <input type="url" name="video_url" id="video_url" class="form-input"
+                    placeholder="Paste video link here..." required>
+                <small class="form-hint">Paste a YouTube, Instagram, TikTok, or Facebook video link</small>
+            </div>
+
+            <div class="form-group form-checkbox">
+                <input type="checkbox" name="is_live" id="is_live" class="form-check">
+                <label for="is_live" class="form-check-label">This is a Live Stream</label>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary btn-full">Post Video</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

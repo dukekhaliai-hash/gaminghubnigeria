@@ -1,0 +1,380 @@
+{% extends "base.html" %}
+
+{% block title %}{{ video.title }} - Gaming Hub Nigeria{% endblock %}
+
+{% block content %}
+<div class="video-page">
+    <!-- Video Player -->
+    <div class="video-player-container liquid-glass">
+        <div class="video-wrapper">
+            {% if video.platform == 'youtube' %}
+            <iframe
+                src="https://www.youtube.com/embed/{{ video.video_id }}?rel=0{% if video.is_live %}&autoplay=1{% endif %}"
+                title="{{ video.title }}" frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+            </iframe>
+            {% elif video.platform == 'facebook' %}
+            <iframe
+                src="https://www.facebook.com/plugins/video.php?href={{ video.video_url | urlencode }}&show_text=false"
+                style="border:none;overflow:hidden;width:100%;height:100%;" scrolling="no" frameborder="0"
+                allowfullscreen="true"
+                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share">
+            </iframe>
+            {% else %}
+            <p>Unsupported video platform.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Video Info -->
+    <div class="video-info liquid-glass">
+        <h1 class="video-title">{{ video.title }}</h1>
+
+        <div class="video-meta-row">
+            <div class="video-author-info">
+                <a href="{{ url_for('auth.profile', username=video.author.username) }}" class="author-link">
+                    <img src="{{ url_for('static', filename='uploads/' + video.author.profile_photo) }}"
+                        alt="{{ video.author.username }}" class="author-avatar">
+                    <div class="author-details">
+                        <span class="author-name">{{ video.author.username }}</span>
+                        <span class="author-game">{{ video.author.game }}</span>
+                    </div>
+                </a>
+                {% if current_user.is_authenticated and current_user.id != video.author.id %}
+                <button class="btn btn-gift btn-sm" onclick="openGiftModal({{ video.author.id }}, {{ video.id }})">
+                    &#127801; Gift
+                </button>
+                {% endif %}
+            </div>
+
+            <div class="video-stats">
+                <span class="views">{{ video.views }} views</span>
+                <span class="date">{{ video.created_at.strftime('%b %d, %Y') }}</span>
+                {% if video.is_live %}
+                <span class="live-badge">&#128308; LIVE</span>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if video.description %}
+        <div class="video-description">
+            <p>{{ video.description }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Action Buttons -->
+        <div class="video-actions">
+            {% if current_user.is_authenticated %}
+            <button class="action-btn {% if user_liked %}liked{% endif %}" id="likeBtn"
+                onclick="toggleLike({{ video.id }})" data-video-id="{{ video.id }}">
+                <svg width="20" height="20" viewBox="0 0 24 24"
+                    fill="{% if user_liked %}currentColor{% else %}none{% endif %}" stroke="currentColor"
+                    stroke-width="2">
+                    <path
+                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                </svg>
+                <span id="likeCount">{{ video.like_count() }}</span>
+            </button>
+
+            <button class="action-btn" onclick="toggleComments()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <span id="commentCount">{{ video.comment_count() }}</span>
+            </button>
+
+            <button class="action-btn" onclick="shareVideo({{ video.id }})">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                    <polyline points="16 6 12 2 8 6" />
+                    <line x1="12" y1="2" x2="12" y2="15" />
+                </svg>
+                <span id="shareCount">{{ video.share_count() }}</span>
+            </button>
+
+            <button class="action-btn btn-gift" onclick="openGiftModal({{ video.author.id }}, {{ video.id }})">
+                &#127801; Gift
+            </button>
+
+            {% if can_delete %}
+            <button class="action-btn delete-btn" onclick="deleteVideo({{ video.id }})" title="Delete video">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6" />
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    <line x1="10" y1="11" x2="10" y2="17" />
+                    <line x1="14" y1="11" x2="14" y2="17" />
+                </svg>
+                Delete
+            </button>
+            {% endif %}
+            {% else %}
+            <a href="{{ url_for('auth.login') }}" class="action-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                </svg>
+                {{ video.like_count() }}
+            </a>
+            <span class="action-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                {{ video.comment_count() }}
+            </span>
+            <a href="{{ url_for('auth.login') }}" class="action-btn btn-gift">&#127801; Gift</a>
+            {% endif %}
+
+            {% if current_user.is_authenticated and current_user.is_super_admin() %}
+            <span class="action-btn roses-stat">
+                &#127801; Total: {{ total_gifts }}
+            </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Comments Section -->
+    <div class="comments-section liquid-glass" id="commentsSection">
+        <h3 class="section-title">Comments ({{ video.comment_count() }})</h3>
+
+        {% if current_user.is_authenticated %}
+        <div class="comment-form">
+            <img src="{{ url_for('static', filename='uploads/' + current_user.profile_photo) }}"
+                alt="{{ current_user.username }}" class="comment-avatar">
+            <div class="comment-input-wrap">
+                <input type="text" id="commentInput" class="comment-input" placeholder="Add a comment..."
+                    maxlength="1000" onkeypress="if(event.key==='Enter') postComment({{ video.id }})">
+                <button class="btn btn-primary btn-sm" onclick="postComment({{ video.id }})">Post</button>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="comments-list" id="commentsList">
+            {% for comment in comments %}
+            <div class="comment-item" data-comment-id="{{ comment.id }}">
+                <img src="{{ url_for('static', filename='uploads/' + comment.author.profile_photo) }}"
+                    alt="{{ comment.author.username }}" class="comment-avatar">
+                <div class="comment-content">
+                    <div class="comment-header">
+                        <a href="{{ url_for('auth.profile', username=comment.author.username) }}"
+                            class="comment-author">{{ comment.author.username }}</a>
+                        <span class="comment-time">{{ comment.created_at.strftime('%b %d, %Y %H:%M') }}</span>
+                    </div>
+                    <p class="comment-text">{{ comment.content }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if video.comment_count() > 6 %}
+        <button class="btn btn-text" onclick="loadMoreComments({{ video.id }})">
+            Load more comments
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Gift Modal -->
+<div class="modal" id="giftModal">
+    <div class="modal-backdrop" onclick="closeGiftModal()"></div>
+    <div class="modal-content liquid-glass">
+        <div class="modal-header">
+            <h3>Send Roses &#127801;</h3>
+            <button class="modal-close" onclick="closeGiftModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>Your balance: <span id="giftBalance">{{ current_user.roses if current_user.is_authenticated else 0
+                    }}</span> &#127801;</p>
+            <div class="form-group">
+                <label class="form-label">Amount</label>
+                <input type="number" id="giftAmount" class="form-input" min="1"
+                    max="{{ current_user.roses if current_user.is_authenticated else 0 }}" value="1">
+            </div>
+            <button class="btn btn-primary btn-full" onclick="sendGift()">Send Gift</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentGiftReceiver = null;
+    let currentGiftVideo = null;
+
+    function getCsrfToken() {
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        return meta ? meta.getAttribute('content') : '';
+    }
+
+    function toggleLike(videoId) {
+        fetch(`/api/like/${videoId}`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCsrfToken()
+            }
+        })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    const btn = document.getElementById('likeBtn');
+                    const count = document.getElementById('likeCount');
+                    if (data.liked) {
+                        btn.classList.add('liked');
+                        btn.querySelector('svg').setAttribute('fill', 'currentColor');
+                    } else {
+                        btn.classList.remove('liked');
+                        btn.querySelector('svg').setAttribute('fill', 'none');
+                    }
+                    count.textContent = data.like_count;
+                }
+            });
+    }
+
+    function toggleComments() {
+        const section = document.getElementById('commentsSection');
+        section.classList.toggle('expanded');
+    }
+
+    function postComment(videoId) {
+        const input = document.getElementById('commentInput');
+        const content = input.value.trim();
+        if (!content) return;
+
+        fetch(`/api/comment/${videoId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            },
+            body: JSON.stringify({ content })
+        })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    input.value = '';
+                    document.getElementById('commentCount').textContent = data.comment.comment_count;
+                    addCommentToUI(data.comment);
+                }
+            });
+    }
+
+    function addCommentToUI(comment) {
+        const list = document.getElementById('commentsList');
+        const item = document.createElement('div');
+        item.className = 'comment-item';
+        item.innerHTML = `
+        <img src="/static/uploads/${comment.author_photo}" alt="${comment.author}" class="comment-avatar">
+        <div class="comment-content">
+            <div class="comment-header">
+                <span class="comment-author">${comment.author}</span>
+                <span class="comment-time">${comment.created_at}</span>
+            </div>
+            <p class="comment-text">${comment.content}</p>
+        </div>
+    `;
+        list.insertBefore(item, list.firstChild);
+    }
+
+    function shareVideo(videoId) {
+        const url = window.location.origin + '/video/' + videoId;
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(url).then(() => {
+                alert('Link copied to clipboard!');
+            });
+        } else {
+            prompt('Copy this link:', url);
+        }
+
+        fetch(`/api/share/${videoId}`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCsrfToken()
+            }
+        })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('shareCount').textContent = data.share_count;
+                }
+            });
+    }
+
+    function openGiftModal(receiverId, videoId) {
+        currentGiftReceiver = receiverId;
+        currentGiftVideo = videoId;
+        document.getElementById('giftModal').classList.add('active');
+    }
+
+    function closeGiftModal() {
+        document.getElementById('giftModal').classList.remove('active');
+        currentGiftReceiver = null;
+        currentGiftVideo = null;
+    }
+
+    function sendGift() {
+        const amount = parseInt(document.getElementById('giftAmount').value);
+        if (!amount || amount <= 0) {
+            alert('Please enter a valid amount.');
+            return;
+        }
+
+        fetch('/api/gift', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            },
+            body: JSON.stringify({
+                receiver_id: currentGiftReceiver,
+                video_id: currentGiftVideo,
+                amount: amount
+            })
+        })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('giftBalance').textContent = data.remaining_roses;
+                    document.getElementById('giftAmount').max = data.remaining_roses;
+                    alert(data.message);
+                    closeGiftModal();
+                } else {
+                    alert(data.error || 'Failed to send gift.');
+                }
+            });
+    }
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeGiftModal();
+    });
+
+    function deleteVideo(videoId) {
+        if (!confirm('Are you sure you want to delete this video? This cannot be undone.')) {
+            return;
+        }
+
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+        fetch(`/video/${videoId}/delete`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = '/';
+                } else {
+                    alert(data.error || 'Failed to delete video.');
+                }
+            })
+            .catch(err => {
+                alert('An error occurred.');
+                console.error(err);
+            });
+    }
+</script>
+{% endblock %}

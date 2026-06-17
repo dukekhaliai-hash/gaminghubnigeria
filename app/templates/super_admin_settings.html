@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Platform Settings - Gaming Hub Nigeria{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+    <div class="page-header">
+        <h1 class="page-title">Platform Settings</h1>
+        <p class="page-subtitle">Configure rose prices, withdrawal limits, and contact info</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('super_admin.settings') }}" class="settings-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <!-- Rose Prices -->
+        <div class="settings-section liquid-glass">
+            <h3 class="settings-title">&#127801; Rose Package Prices (&#8358;)</h3>
+            <div class="settings-grid">
+                {% for package in rose_packages %}
+                <div class="form-group">
+                    <label class="form-label">{{ package }} Roses</label>
+                    <input type="number" name="rose_price_{{ package }}" class="form-input"
+                        value="{{ rose_prices[package] }}" min="1" required>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- General Settings -->
+        <div class="settings-section liquid-glass">
+            <h3 class="settings-title">&#9881; General Settings</h3>
+
+            <div class="form-group">
+                <label class="form-label">Minimum Withdrawal Amount (roses)</label>
+                <input type="number" name="min_withdrawal" class="form-input" value="{{ min_withdrawal }}" min="1"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Contact Info (shown on top-up page)</label>
+                <textarea name="contact_info" class="form-textarea" rows="3">{{ contact_info }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">WhatsApp Channel Link</label>
+                <input type="url" name="whatsapp_link" class="form-input" value="{{ whatsapp_link }}"
+                    placeholder="https://whatsapp.com/channel/...">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Telegram Channel Link</label>
+                <input type="url" name="telegram_link" class="form-input" value="{{ telegram_link }}"
+                    placeholder="https://t.me/...">
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg">Save Settings</button>
+    </form>
+</div>
+{% endblock %}

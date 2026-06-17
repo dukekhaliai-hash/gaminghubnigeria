@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Notices - Gaming Hub Nigeria{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+    <div class="page-header">
+        <h1 class="page-title">&#128227; Manage Notices</h1>
+        <p class="page-subtitle">Delete notices (Super Admin can delete all)</p>
+    </div>
+
+    <div style="margin-bottom: 1.5rem;">
+        <a href="{{ url_for('admin.create_notice') }}" class="btn btn-primary">+ Create Notice</a>
+        <a href="{{ url_for('main.notices') }}" class="btn btn-outline">View Public Notices</a>
+    </div>
+
+    {% if notices %}
+    <form method="POST" action="{{ url_for('super_admin.delete_notices_batch') }}" id="batchDeleteForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="batch-actions" style="margin-bottom: 1rem;">
+            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete selected notices?')">
+                &#128465; Delete Selected
+            </button>
+        </div>
+        <div class="notices-grid">
+            {% for notice in notices %}
+            <div class="notice-card liquid-glass" style="position: relative;">
+                <div style="position: absolute; top: 0.75rem; left: 0.75rem; z-index: 2;">
+                    <input type="checkbox" name="notice_ids" value="{{ notice.id }}" class="notice-checkbox"
+                        style="width: 20px; height: 20px; accent-color: var(--neon-cyan);">
+                </div>
+                <a href="{{ url_for('main.notice_detail', notice_id=notice.id) }}"
+                    style="text-decoration: none; color: inherit;">
+                    {% if notice.media_type == 'image' and notice.media_url %}
+                    <div class="notice-media">
+                        <img src="{{ notice.media_url }}" alt="{{ notice.title }}"
+                            style="width: 100%; height: 180px; object-fit: cover; border-radius: var(--radius-sm);">
+                    </div>
+                    {% endif %}
+                    <div class="notice-body" style="padding: 1rem;">
+                        <h3 style="color: var(--neon-cyan); margin-bottom: 0.5rem;">{{ notice.title }}</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.875rem;">By {{ notice.created_by.username
+                            }} &bull; {{ notice.created_at.strftime('%b %d, %Y') }}</p>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </form>
+    {% else %}
+    <div class="empty-state liquid-glass">
+        <p>No notices found.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Withdraw Roses - Gaming Hub Nigeria{% endblock %}
+
+{% block content %}
+<div class="withdraw-page">
+    <div class="page-header">
+        <h1 class="page-title">Withdraw Roses</h1>
+        <p class="page-subtitle">Convert your roses to cash</p>
+    </div>
+
+    <div class="withdraw-info liquid-glass">
+        <div class="info-row">
+            <span>Available Balance:</span>
+            <span class="balance-value">{{ balance }} &#127801;</span>
+        </div>
+        <div class="info-row">
+            <span>Minimum Withdrawal:</span>
+            <span>&#8358;{{ min_limit }}</span>
+        </div>
+    </div>
+
+    {% if balance >= min_limit %}
+    <div class="withdraw-form-card liquid-glass">
+        <h3>Withdrawal Request</h3>
+        <form method="POST" action="{{ url_for('main.withdraw') }}" class="auth-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label class="form-label" for="amount">Amount (in roses) *</label>
+                <input type="number" name="amount" id="amount" class="form-input" min="{{ min_limit }}"
+                    max="{{ balance }}" required>
+                <small class="form-hint">Min: {{ min_limit }}, Max: {{ balance }}</small>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="bank_name">Bank Name *</label>
+                <input type="text" name="bank_name" id="bank_name" class="form-input" placeholder="e.g., Access Bank"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="account_number">Account Number *</label>
+                <input type="text" name="account_number" id="account_number" class="form-input"
+                    placeholder="10 digit account number" maxlength="10" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="account_name">Account Name *</label>
+                <input type="text" name="account_name" id="account_name" class="form-input"
+                    placeholder="Name on account" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Submit Request</button>
+        </form>
+    </div>
+    {% else %}
+    <div class="empty-state liquid-glass">
+        <div class="empty-icon">&#128176;</div>
+        <h3>Insufficient Balance</h3>
+        <p>You need at least {{ min_limit }} roses to withdraw.</p>
+        <a href="{{ url_for('main.topup') }}" class="btn btn-primary">Top Up Roses</a>
+    </div>
+    {% endif %}
+
+    <!-- Withdrawal History -->
+    {% if history %}
+    <div class="withdrawal-history">
+        <h2 class="section-title">Withdrawal History</h2>
+        <div class="history-list">
+            {% for req in history %}
+            <div class="history-item liquid-glass">
+                <div class="history-main">
+                    <span class="history-amount">{{ req.amount }} &#127801;</span>
+                    <span class="history-status status-{{ req.status }}">{{ req.status|title }}</span>
+                </div>
+                <div class="history-details">
+                    <span>{{ req.bank_name }} - {{ req.account_number }}</span>
+                    <span>{{ req.created_at.strftime('%b %d, %Y') }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

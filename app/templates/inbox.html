@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Inbox - Gaming Hub Nigeria{% endblock %}
+
+{% block content %}
+<div class="inbox-page">
+    <div class="page-header">
+        <h1 class="page-title">My Inbox</h1>
+        <p class="page-subtitle">Messages from the admin team</p>
+    </div>
+
+    {% if messages %}
+    <form method="POST" action="{{ url_for('main.delete_messages_batch') }}" id="batchDeleteForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="batch-actions" style="margin-bottom: 1rem;">
+            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete selected messages?')">
+                &#128465; Delete Selected
+            </button>
+        </div>
+        <div class="messages-list">
+            {% for message in messages %}
+            <div class="message-card liquid-glass {% if not message.is_read %}unread{% endif %}">
+                <div class="message-header">
+                    <div class="message-sender">
+                        <img src="{{ url_for('static', filename='uploads/' + message.sender.profile_photo) }}"
+                            alt="{{ message.sender.username }}" class="sender-avatar">
+                        <div class="sender-info">
+                            <span class="sender-name">{{ message.sender.username }}</span>
+                            <span class="sender-role">{{ message.sender.role }}</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <input type="checkbox" name="message_ids" value="{{ message.id }}" class="msg-checkbox"
+                            style="width: 18px; height: 18px; accent-color: var(--neon-cyan);">
+                        <span class="message-date">{{ message.created_at.strftime('%b %d, %Y %H:%M') }}</span>
+                    </div>
+                </div>
+                <div class="message-body">
+                    <h4 class="message-subject">{{ message.subject }}</h4>
+                    <p class="message-content">{{ message.content }}</p>
+                </div>
+                <div class="message-actions">
+                    <form method="POST" action="{{ url_for('main.delete_message', message_id=message.id) }}"
+                        class="inline-form" onsubmit="return confirm('Delete this message?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-text btn-danger-text">Delete</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </form>
+    {% else %}
+    <div class="empty-state liquid-glass">
+        <div class="empty-icon">&#128232;</div>
+        <h3>No Messages</h3>
+        <p>Your inbox is empty. Messages from admins will appear here.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Super Admin - Gaming Hub Nigeria{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+    <div class="page-header">
+        <h1 class="page-title">&#128081; Super Admin Dashboard</h1>
+        <p class="page-subtitle">Full platform management</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid stats-grid-6">
+        <div class="stat-card liquid-glass">
+            <div class="stat-icon">&#128101;</div>
+            <div class="stat-value">{{ stats.total_users }}</div>
+            <div class="stat-label">Users</div>
+        </div>
+        <div class="stat-card liquid-glass">
+            <div class="stat-icon">&#127909;</div>
+            <div class="stat-value">{{ stats.total_videos }}</div>
+            <div class="stat-label">Videos</div>
+        </div>
+        <div class="stat-card liquid-glass">
+            <div class="stat-icon">&#128172;</div>
+            <div class="stat-value">{{ stats.total_comments }}</div>
+            <div class="stat-label">Comments</div>
+        </div>
+        <div class="stat-card liquid-glass">
+            <div class="stat-icon">&#127801;</div>
+            <div class="stat-value">{{ stats.total_gifts }}</div>
+            <div class="stat-label">Gifts</div>
+        </div>
+        <div class="stat-card liquid-glass">
+            <div class="stat-icon">&#8987;</div>
+            <div class="stat-value">{{ stats.pending_withdrawals }}</div>
+            <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-card liquid-glass">
+            <div class="stat-icon">&#128737;</div>
+            <div class="stat-value">{{ stats.admins }}</div>
+            <div class="stat-label">Admins</div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="admin-actions">
+        <a href="{{ url_for('super_admin.users') }}" class="admin-action-card liquid-glass">
+            <span class="action-icon">&#128101;</span>
+            <span>Users</span>
+        </a>
+        <a href="{{ url_for('super_admin.rose_management') }}" class="admin-action-card liquid-glass">
+            <span class="action-icon">&#127801;</span>
+            <span>Rose Management</span>
+        </a>
+        <a href="{{ url_for('super_admin.withdrawals') }}" class="admin-action-card liquid-glass">
+            <span class="action-icon">&#128176;</span>
+            <span>Withdrawals</span>
+        </a>
+        <a href="{{ url_for('super_admin.settings') }}" class="admin-action-card liquid-glass">
+            <span class="action-icon">&#9881;</span>
+            <span>Settings</span>
+        </a>
+        <a href="{{ url_for('admin.messages') }}" class="admin-action-card liquid-glass">
+            <span class="action-icon">&#128232;</span>
+            <span>Messages</span>
+        </a>
+        <a href="{{ url_for('super_admin.manage_notices') }}" class="admin-action-card liquid-glass">
+            <span class="action-icon">&#128227;</span>
+            <span>Notices</span>
+        </a>
+    </div>
+
+    <!-- Pending Withdrawals -->
+    {% if pending_withdrawals %}
+    <div class="admin-section">
+        <h2 class="section-title">Pending Withdrawals</h2>
+        <div class="withdrawals-list">
+            {% for req in pending_withdrawals[:5] %}
+            <div class="withdrawal-card liquid-glass">
+                <div class="withdrawal-info">
+                    <span class="withdrawal-user">{{ req.user.username }}</span>
+                    <span class="withdrawal-amount">{{ req.amount }} &#127801;</span>
+                    <span class="withdrawal-bank">{{ req.bank_name }} - {{ req.account_number }}</span>
+                    <span class="withdrawal-date">{{ req.created_at.strftime('%b %d, %Y') }}</span>
+                </div>
+                <div class="withdrawal-actions">
+                    <form method="POST" action="{{ url_for('super_admin.approve_withdrawal', request_id=req.id) }}"
+                        class="inline-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('super_admin.reject_withdrawal', request_id=req.id) }}"
+                        class="inline-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+            {% if pending_withdrawals|length > 5 %}
+            <a href="{{ url_for('super_admin.withdrawals') }}" class="btn btn-text">View all {{
+                pending_withdrawals|length }} pending</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent Users -->
+    <div class="admin-section">
+        <h2 class="section-title">Recent Users</h2>
+        <div class="users-table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Game</th>
+                        <th>Role</th>
+                        <th>Roses</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in recent_users %}
+                    <tr>
+                        <td>
+                            <div class="table-user">
+                                <img src="{{ url_for('static', filename='uploads/' + user.profile_photo) }}" alt=""
+                                    class="table-avatar">
+                                <span>{{ user.username }}</span>
+                            </div>
+                        </td>
+                        <td>{{ user.game }}</td>
+                        <td><span class="role-badge role-{{ user.role }}">{{ user.role }}</span></td>
+                        <td>{{ user.roses }} &#127801;</td>
+                        <td>{{ user.created_at.strftime('%b %d') }}</td>
+                        <td>
+                            <a href="{{ url_for('auth.profile', username=user.username) }}"
+                                class="btn btn-sm btn-text">View</a>
+                            <a href="{{ url_for('auth.admin_edit_user', user_id=user.id) }}"
+                                class="btn btn-sm btn-text">Edit</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

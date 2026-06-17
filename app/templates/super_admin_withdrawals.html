@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Withdrawal Requests - Gaming Hub Nigeria{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+    <div class="page-header">
+        <h1 class="page-title">Withdrawal Requests</h1>
+        <p class="page-subtitle">Manage user withdrawal requests</p>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="category-tabs">
+        <a href="{{ url_for('super_admin.withdrawals', status='pending') }}"
+            class="tab {% if status_filter == 'pending' %}active{% endif %}">Pending</a>
+        <a href="{{ url_for('super_admin.withdrawals', status='approved') }}"
+            class="tab {% if status_filter == 'approved' %}active{% endif %}">Approved</a>
+        <a href="{{ url_for('super_admin.withdrawals', status='rejected') }}"
+            class="tab {% if status_filter == 'rejected' %}active{% endif %}">Rejected</a>
+        <a href="{{ url_for('super_admin.withdrawals', status='') }}"
+            class="tab {% if not status_filter %}active{% endif %}">All</a>
+    </div>
+
+    {% if withdrawals %}
+    <div class="withdrawals-list">
+        {% for req in withdrawals %}
+        <div class="withdrawal-card liquid-glass">
+            <div class="withdrawal-main">
+                <div class="withdrawal-user-info">
+                    <img src="{{ url_for('static', filename='uploads/' + req.user.profile_photo) }}" alt=""
+                        class="withdrawal-avatar">
+                    <div>
+                        <span class="withdrawal-username">{{ req.user.username }}</span>
+                        <span class="withdrawal-game">{{ req.user.game }}</span>
+                    </div>
+                </div>
+                <div class="withdrawal-details">
+                    <span class="withdrawal-amount">{{ req.amount }} &#127801;</span>
+                    <span class="withdrawal-bank">{{ req.bank_name }}</span>
+                    <span class="withdrawal-account">{{ req.account_name }} - {{ req.account_number }}</span>
+                    <span class="withdrawal-date">{{ req.created_at.strftime('%b %d, %Y %H:%M') }}</span>
+                </div>
+                <span class="withdrawal-status status-{{ req.status }}">{{ req.status|title }}</span>
+            </div>
+
+            {% if req.status == 'pending' %}
+            <div class="withdrawal-actions">
+                <form method="POST" action="{{ url_for('super_admin.approve_withdrawal', request_id=req.id) }}"
+                    class="inline-form" onsubmit="return confirm('Approve this withdrawal?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-success">Approve</button>
+                </form>
+                <form method="POST" action="{{ url_for('super_admin.reject_withdrawal', request_id=req.id) }}"
+                    class="inline-form" onsubmit="return confirm('Reject this withdrawal?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger">Reject</button>
+                </form>
+            </div>
+            {% elif req.processed_by %}
+            <div class="withdrawal-processed">
+                Processed by {{ req.processed_by.username }} on {{ req.processed_at.strftime('%b %d, %Y') }}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state liquid-glass">
+        <p>No withdrawal requests found.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

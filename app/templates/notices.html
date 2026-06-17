@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Notices - Gaming Hub Nigeria{% endblock %}
+
+{% block content %}
+<div class="notices-page">
+    <div class="page-header">
+        <h1 class="page-title">&#128227; Notices</h1>
+        <p class="page-subtitle">Latest announcements from the admin team</p>
+    </div>
+
+    {% if current_user.is_authenticated and current_user.is_admin() %}
+    <div style="margin-bottom: 1.5rem;">
+        <a href="{{ url_for('admin.create_notice') }}" class="btn btn-primary">+ Create Notice</a>
+    </div>
+    {% endif %}
+
+    {% if notices %}
+    <div class="notices-grid">
+        {% for notice in notices %}
+        <a href="{{ url_for('main.notice_detail', notice_id=notice.id) }}" class="notice-card liquid-glass"
+            style="text-decoration: none; color: inherit;">
+            {% if notice.media_type == 'image' and notice.media_url %}
+            <div class="notice-media">
+                <img src="{{ notice.media_url }}" alt="{{ notice.title }}"
+                    style="width: 100%; height: 180px; object-fit: cover; border-radius: var(--radius-sm);">
+            </div>
+            {% elif notice.media_type == 'video' and notice.media_url %}
+            <div class="notice-media">
+                <video src="{{ notice.media_url }}"
+                    style="width: 100%; height: 180px; object-fit: cover; border-radius: var(--radius-sm);"
+                    muted></video>
+                <div class="play-overlay"
+                    style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;">
+                    <span style="font-size: 2rem;">&#9654;</span>
+                </div>
+            </div>
+            {% endif %}
+            <div class="notice-body" style="padding: 1rem;">
+                <h3 style="color: var(--neon-cyan); margin-bottom: 0.5rem;">{{ notice.title }}</h3>
+                <p style="color: var(--text-secondary); font-size: 0.875rem; line-height: 1.5;">{{ notice.content[:120]
+                    }}{% if notice.content|length > 120 %}...{% endif %}</p>
+                <div style="margin-top: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">By {{ notice.created_by.username }}
+                        &bull; {{ notice.created_at.strftime('%b %d, %Y') }}</span>
+                    {% if current_user.is_authenticated and (current_user.is_super_admin() or (current_user.is_admin()
+                    and notice.created_by_id == current_user.id)) %}
+                    <form method="POST" action="{{ url_for('admin.delete_notice', notice_id=notice.id) }}"
+                        class="inline-form" onsubmit="return confirm('Delete this notice?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state liquid-glass">
+        <div class="empty-icon">&#128227;</div>
+        <h3>No Notices</h3>
+        <p>Check back later for announcements.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Gaming Hub Nigeria{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+    <div class="page-header">
+        <h1 class="page-title">Admin Dashboard</h1>
+        <p class="page-subtitle">Manage users and content</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card liquid-glass">
+            <div class="stat-icon">&#128101;</div>
+            <div class="stat-value">{{ total_users }}</div>
+            <div class="stat-label">Total Users</div>
+        </div>
+        <div class="stat-card liquid-glass">
+            <div class="stat-icon">&#127909;</div>
+            <div class="stat-value">{{ total_videos }}</div>
+            <div class="stat-label">Videos</div>
+        </div>
+        <div class="stat-card liquid-glass">
+            <div class="stat-icon">&#128172;</div>
+            <div class="stat-value">{{ total_comments }}</div>
+            <div class="stat-label">Comments</div>
+        </div>
+        <div class="stat-card liquid-glass">
+            <div class="stat-icon">&#128683;</div>
+            <div class="stat-value">{{ blocked_users }}</div>
+            <div class="stat-label">Blocked</div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="admin-actions">
+        <a href="{{ url_for('admin.users') }}" class="admin-action-card liquid-glass">
+            <span class="action-icon">&#128101;</span>
+            <span>Manage Users</span>
+        </a>
+        <a href="{{ url_for('admin.messages') }}" class="admin-action-card liquid-glass">
+            <span class="action-icon">&#128232;</span>
+            <span>Send Messages</span>
+        </a>
+        <a href="{{ url_for('admin.create_notice') }}" class="admin-action-card liquid-glass">
+            <span class="action-icon">&#128227;</span>
+            <span>Create Notice</span>
+        </a>
+        <a href="{{ url_for('main.notices') }}" class="admin-action-card liquid-glass">
+            <span class="action-icon">&#128196;</span>
+            <span>View Notices</span>
+        </a>
+    </div>
+
+    <!-- Users Section -->
+    <div class="admin-section">
+        <div class="section-header">
+            <h2 class="section-title">Users</h2>
+            <form method="GET" class="filter-form">
+                <select name="game" onchange="this.form.submit()" class="form-select">
+                    <option value="">All Games</option>
+                    {% for game_value, game_name in games %}
+                    <option value="{{ game_value }}" {% if game_filter==game_value %}selected{% endif %}>
+                        {{ game_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+
+        <div class="users-table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Game</th>
+                        <th>Role</th>
+                        <th>Joined</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users[:20] %}
+                    <tr>
+                        <td>
+                            <div class="table-user">
+                                <img src="{{ url_for('static', filename='uploads/' + user.profile_photo) }}" alt=""
+                                    class="table-avatar">
+                                <span>{{ user.username }}</span>
+                            </div>
+                        </td>
+                        <td>{{ user.game }}</td>
+                        <td><span class="role-badge role-{{ user.role }}">{{ user.role }}</span></td>
+                        <td>{{ user.created_at.strftime('%b %d, %Y') }}</td>
+                        <td>
+                            {% if user.is_blocked %}
+                            <span class="status-badge blocked">Blocked</span>
+                            {% else %}
+                            <span class="status-badge active">Active</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <a href="{{ url_for('auth.profile', username=user.username) }}"
+                                    class="btn btn-sm btn-text">View</a>
+                                {% if not user.is_admin() or current_user.is_super_admin() %}
+                                {% if user.is_blocked %}
+                                <form method="POST" action="{{ url_for('admin.unblock_user', user_id=user.id) }}"
+                                    class="inline-form">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-success">Unblock</button>
+                                </form>
+                                {% else %}
+                                <form method="POST" action="{{ url_for('admin.block_user', user_id=user.id) }}"
+                                    class="inline-form" onsubmit="return confirm('Block this user?')">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-danger">Block</button>
+                                </form>
+                                {% endif %}
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Videos Section -->
+    <div class="admin-section">
+        <h2 class="section-title">Recent Videos</h2>
+        <div class="admin-videos-grid">
+            {% for video in videos[:12] %}
+            <div class="admin-video-card liquid-glass">
+                <img src="{{ video.get_thumbnail() }}" alt="{{ video.title }}" class="admin-video-thumb">
+                <div class="admin-video-info">
+                    <span class="admin-video-title">{{ video.title[:40] }}{% if video.title|length > 40 %}...{% endif
+                        %}</span>
+                    <span class="admin-video-author">by {{ video.author.username }}</span>
+                </div>
+                <form method="POST" action="{{ url_for('admin.delete_video', video_id=video.id) }}" class="inline-form"
+                    onsubmit="return confirm('Delete this video?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
