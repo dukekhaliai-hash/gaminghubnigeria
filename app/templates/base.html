@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
@@ -9,99 +10,129 @@
     <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='images/logo.jpg') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
     {% block extra_css %}{% endblock %}
 </head>
+
 <body class="game-{{ current_user.game|lower|replace(' ', '-') if current_user.is_authenticated else 'default' }}">
     <!-- Navigation -->
     <nav class="main-nav">
         <div class="nav-brand">
             <a href="{{ url_for('main.index') }}" class="brand-link">
-                <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Gaming Hub Nigeria" class="brand-logo">
-                <span class="brand-text">Gaming Hub Nigeria</span>
+                <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Gaming Hub Nigeria"
+                    class="brand-logo"
+                    style="transform: scale(1.5); transform-origin: left center; margin-right: 10px;">
+                <span class="brand-text"
+                    style="color: #ffffff; font-weight: bold; text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);">
+                    Gaming Hub Nigeria
+                </span>
             </a>
         </div>
 
         <!-- Search Bar - Visible on all screens -->
         <form class="nav-search" action="{{ url_for('main.search') }}" method="GET">
-            <input type="text" name="q" placeholder="Search videos or users..." 
-                   value="{{ request.args.get('q', '') }}" aria-label="Search">
+            <input type="text" name="q" placeholder="Search videos or users..." value="{{ request.args.get('q', '') }}"
+                aria-label="Search">
             <button type="submit" aria-label="Search">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="11" cy="11" r="8"/>
-                    <path d="m21 21-4.35-4.35"/>
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.35-4.35" />
                 </svg>
             </button>
         </form>
 
         <!-- Desktop Navigation -->
+        <style>
+            .nav-links.desktop-only .nav-link {
+                color: #ffffff !important;
+                /* force white */
+            }
+
+            .nav-links.desktop-only .nav-link:hover,
+            .nav-links.desktop-only .nav-link:focus,
+            .nav-links.desktop-only .nav-link.active {
+                color: #ffffff !important;
+                /* keep white on hover/active */
+                /* optionally add a subtle glow or underline effect */
+            }
+        </style>
         <div class="nav-links desktop-only">
-            <a href="{{ url_for('main.index') }}" class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}">
+            <a href="{{ url_for('main.index') }}"
+                class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}">
                 Home
             </a>
             {% if current_user.is_authenticated %}
-                <a href="{{ url_for('main.dashboard') }}" class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}">
-                    Dashboard
-                </a>
-                <a href="{{ url_for('main.inbox') }}" class="nav-link {% if request.endpoint == 'main.inbox' %}active{% endif %}">
-                    Inbox
-                    {% set unread_count = current_user.messages_received.filter_by(is_read=False).count() %}
-                    {% if unread_count > 0 %}
-                        <span class="badge">{{ unread_count }}</span>
-                    {% endif %}
-                </a>
-                <a href="{{ url_for('main.notices') }}" class="nav-link {% if request.endpoint == 'main.notices' or request.endpoint == 'main.notice_detail' %}active{% endif %}">
-                    Notices
-                </a>
-                <a href="{{ url_for('main.post_video') }}" class="nav-link {% if request.endpoint == 'main.post_video' %}active{% endif %}">
-                    Post Video
-                </a>
-                <a href="{{ url_for('main.topup') }}" class="nav-link {% if request.endpoint == 'main.topup' %}active{% endif %}">
-                    Top Up
-                </a>
-                <a href="{{ url_for('main.withdraw') }}" class="nav-link {% if request.endpoint == 'main.withdraw' %}active{% endif %}">
-                    Withdraw
-                </a>
-                <a href="{{ url_for('auth.profile', username=current_user.username) }}" class="nav-link {% if request.endpoint == 'auth.profile' %}active{% endif %}">
-                    Profile
-                </a>
-                <a href="{{ url_for('auth.edit_profile') }}" class="nav-link {% if request.endpoint == 'auth.edit_profile' %}active{% endif %}">
-                    Edit Profile
-                </a>
-                {% if current_user.is_admin() %}
-                    <a href="{{ url_for('admin.dashboard') }}" class="nav-link admin-link">
-                        Admin
-                    </a>
+            <a href="{{ url_for('main.dashboard') }}"
+                class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}">
+                Dashboard
+            </a>
+            <a href="{{ url_for('main.inbox') }}"
+                class="nav-link {% if request.endpoint == 'main.inbox' %}active{% endif %}">
+                Inbox
+                {% set unread_count = current_user.messages_received.filter_by(is_read=False).count() %}
+                {% if unread_count > 0 %}
+                <span class="badge">{{ unread_count }}</span>
                 {% endif %}
-                {% if current_user.is_super_admin() %}
-                    <a href="{{ url_for('super_admin.dashboard') }}" class="nav-link super-admin-link">
-                        Super Admin
-                    </a>
-                {% endif %}
+            </a>
+            <a href="{{ url_for('main.notices') }}"
+                class="nav-link {% if request.endpoint == 'main.notices' or request.endpoint == 'main.notice_detail' %}active{% endif %}">
+                Notices
+            </a>
+            <a href="{{ url_for('main.post_video') }}"
+                class="nav-link {% if request.endpoint == 'main.post_video' %}active{% endif %}">
+                Post Video
+            </a>
+            <a href="{{ url_for('main.topup') }}"
+                class="nav-link {% if request.endpoint == 'main.topup' %}active{% endif %}">
+                Top Up
+            </a>
+            <a href="{{ url_for('main.withdraw') }}"
+                class="nav-link {% if request.endpoint == 'main.withdraw' %}active{% endif %}">
+                Withdraw
+            </a>
+            <a href="{{ url_for('auth.profile', username=current_user.username) }}"
+                class="nav-link {% if request.endpoint == 'auth.profile' %}active{% endif %}">
+                Profile
+            </a>
+            {% if current_user.is_admin() %}
+            <a href="{{ url_for('admin.dashboard') }}" class="nav-link admin-link">
+                Admin
+            </a>
+            {% endif %}
+            {% if current_user.is_super_admin() %}
+            <a href="{{ url_for('super_admin.dashboard') }}" class="nav-link super-admin-link">
+                Super Admin
+            </a>
+            {% endif %}
             {% else %}
-                <a href="{{ url_for('auth.login') }}" class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}">
-                    Login
-                </a>
-                <a href="{{ url_for('auth.register') }}" class="nav-link {% if request.endpoint == 'auth.register' %}active{% endif %}">
-                    Register
-                </a>
+            <a href="{{ url_for('auth.login') }}"
+                class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}">
+                Login
+            </a>
+            <a href="{{ url_for('auth.register') }}"
+                class="nav-link {% if request.endpoint == 'auth.register' %}active{% endif %}">
+                Register
+            </a>
             {% endif %}
         </div>
 
         <div class="nav-actions desktop-only">
             {% if current_user.is_authenticated %}
-                <a href="{{ url_for('main.topup') }}" class="rose-balance">
-                    <span class="rose-icon">&#127801;</span>
-                    <span class="rose-count">{{ current_user.roses }}</span>
-                </a>
-                <a href="{{ url_for('auth.profile', username=current_user.username) }}" class="nav-profile" title="My Profile">
-                    <img src="{{ url_for('static', filename='uploads/' + current_user.profile_photo) }}" 
-                         alt="{{ current_user.username }}" class="nav-avatar">
-                </a>
-                <a href="{{ url_for('auth.logout') }}" class="btn btn-outline">Logout</a>
+            <a href="{{ url_for('main.topup') }}" class="rose-balance">
+                <span class="rose-icon">&#127801;</span>
+                <span class="rose-count">{{ current_user.roses }}</span>
+            </a>
+            <a href="{{ url_for('auth.profile', username=current_user.username) }}" class="nav-profile"
+                title="My Profile">
+                <img src="{{ url_for('static', filename='uploads/' + current_user.profile_photo) }}"
+                    alt="{{ current_user.username }}" class="nav-avatar">
+            </a>
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-outline">Logout</a>
             {% else %}
-                <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Sign In</a>
-                <a href="{{ url_for('auth.register') }}" class="btn btn-outline">Join</a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Sign In</a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-outline">Join</a>
             {% endif %}
         </div>
 
@@ -120,23 +151,24 @@
     <div class="mobile-menu" id="mobileMenu">
         <div class="mobile-menu-header">
             {% if current_user.is_authenticated %}
-                <div class="mobile-profile">
-                    <img src="{{ url_for('static', filename='uploads/' + current_user.profile_photo) }}" 
-                         alt="{{ current_user.username }}" class="mobile-avatar">
-                    <div class="mobile-profile-info">
-                        <span class="mobile-username">{{ current_user.username }}</span>
-                        <span class="mobile-game">{{ current_user.game }}</span>
-                    </div>
+            <div class="mobile-profile">
+                <img src="{{ url_for('static', filename='uploads/' + current_user.profile_photo) }}"
+                    alt="{{ current_user.username }}" class="mobile-avatar">
+                <div class="mobile-profile-info">
+                    <span class="mobile-username">{{ current_user.username }}</span>
+                    <span class="mobile-game">{{ current_user.game }}</span>
                 </div>
-                <a href="{{ url_for('main.topup') }}" class="mobile-rose-balance">
-                    <span class="rose-icon">&#127801;</span>
-                    <span>{{ current_user.roses }} roses</span>
-                </a>
+            </div>
+            <a href="{{ url_for('main.topup') }}" class="mobile-rose-balance">
+                <span class="rose-icon">&#127801;</span>
+                <span>{{ current_user.roses }} roses</span>
+            </a>
             {% else %}
-                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
-                    <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Gaming Hub Nigeria" style="width: 40px; height: 40px; border-radius: 40%; object-fit: cover;">
-                    <span class="menu-title">Gaming Hub Nigeria</span>
-                </div>
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+                <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Gaming Hub Nigeria"
+                    style="width: 40px; height: 40px; border-radius: 40%; object-fit: cover;">
+                <span class="menu-title">Gaming Hub Nigeria</span>
+            </div>
             {% endif %}
         </div>
 
@@ -145,68 +177,68 @@
                 <span class="link-icon">&#127968;</span> Home
             </a>
             {% if current_user.is_authenticated %}
-                <a href="{{ url_for('main.dashboard') }}" class="mobile-link">
-                    <span class="link-icon">&#128202;</span> Dashboard
-                </a>
-                <a href="{{ url_for('main.inbox') }}" class="mobile-link">
-                    <span class="link-icon">&#128232;</span> Inbox
-                    {% set unread_count = current_user.messages_received.filter_by(is_read=False).count() %}
-                    {% if unread_count > 0 %}
-                        <span class="badge">{{ unread_count }}</span>
-                    {% endif %}
-                </a>
-                <a href="{{ url_for('main.notices') }}" class="mobile-link">
-                    <span class="link-icon">&#128227;</span> Notices
-                </a>
-                <a href="{{ url_for('main.post_video') }}" class="mobile-link">
-                    <span class="link-icon">&#127909;</span> Post Video
-                </a>
-                <a href="{{ url_for('main.topup') }}" class="mobile-link">
-                    <span class="link-icon">&#127801;</span> Top Up Roses
-                </a>
-                <a href="{{ url_for('main.withdraw') }}" class="mobile-link">
-                    <span class="link-icon">&#128176;</span> Withdraw
-                </a>
-                <a href="{{ url_for('auth.profile', username=current_user.username) }}" class="mobile-link">
-                    <span class="link-icon">&#128100;</span> My Profile
-                </a>
-                
-                {% if current_user.is_admin() %}
-                    <a href="{{ url_for('admin.dashboard') }}" class="mobile-link admin-link">
-                        <span class="link-icon">&#128737;</span> Admin Panel
-                    </a>
+            <a href="{{ url_for('main.dashboard') }}" class="mobile-link">
+                <span class="link-icon">&#128202;</span> Dashboard
+            </a>
+            <a href="{{ url_for('main.inbox') }}" class="mobile-link">
+                <span class="link-icon">&#128232;</span> Inbox
+                {% set unread_count = current_user.messages_received.filter_by(is_read=False).count() %}
+                {% if unread_count > 0 %}
+                <span class="badge">{{ unread_count }}</span>
                 {% endif %}
-                {% if current_user.is_super_admin() %}
-                    <a href="{{ url_for('super_admin.dashboard') }}" class="mobile-link super-admin-link">
-                        <span class="link-icon">&#128081;</span> Super Admin
-                    </a>
-                {% endif %}
-                <a href="{{ url_for('auth.logout') }}" class="mobile-link logout-link">
-                    <span class="link-icon">&#128682;</span> Logout
-                </a>
+            </a>
+            <a href="{{ url_for('main.notices') }}" class="mobile-link">
+                <span class="link-icon">&#128227;</span> Notices
+            </a>
+            <a href="{{ url_for('main.post_video') }}" class="mobile-link">
+                <span class="link-icon">&#127909;</span> Post Video
+            </a>
+            <a href="{{ url_for('main.topup') }}" class="mobile-link">
+                <span class="link-icon">&#127801;</span> Top Up Roses
+            </a>
+            <a href="{{ url_for('main.withdraw') }}" class="mobile-link">
+                <span class="link-icon">&#128176;</span> Withdraw
+            </a>
+            <a href="{{ url_for('auth.profile', username=current_user.username) }}" class="mobile-link">
+                <span class="link-icon">&#128100;</span> My Profile
+            </a>
+
+            {% if current_user.is_admin() %}
+            <a href="{{ url_for('admin.dashboard') }}" class="mobile-link admin-link">
+                <span class="link-icon">&#128737;</span> Admin Panel
+            </a>
+            {% endif %}
+            {% if current_user.is_super_admin() %}
+            <a href="{{ url_for('super_admin.dashboard') }}" class="mobile-link super-admin-link">
+                <span class="link-icon">&#128081;</span> Super Admin
+            </a>
+            {% endif %}
+            <a href="{{ url_for('auth.logout') }}" class="mobile-link logout-link">
+                <span class="link-icon">&#128682;</span> Logout
+            </a>
             {% else %}
-                <a href="{{ url_for('auth.login') }}" class="mobile-link">
-                    <span class="link-icon">&#128273;</span> Sign In
-                </a>
-                <a href="{{ url_for('auth.register') }}" class="mobile-link">
-                    <span class="link-icon">&#128221;</span> Create Account
-                </a>
+            <a href="{{ url_for('auth.login') }}" class="mobile-link">
+                <span class="link-icon">&#128273;</span> Sign In
+            </a>
+            <a href="{{ url_for('auth.register') }}" class="mobile-link">
+                <span class="link-icon">&#128221;</span> Create Account
+            </a>
             {% endif %}
         </div>
     </div>
 
     <!-- Flash Messages -->
     {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            <div class="flash-container">
-                {% for category, message in messages %}
-                    <div class="flash flash-{{ category }}" role="alert">
-                        {{ message }}
-                        <button class="flash-close" onclick="this.parentElement.remove()" aria-label="Close">&times;</button>
-                    </div>
-                {% endfor %}
-            </div>
-        {% endif %}
+    {% if messages %}
+    <div class="flash-container">
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}" role="alert">
+            {{ message }}
+            <button class="flash-close" onclick="this.parentElement.remove()" aria-label="Close">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
     {% endwith %}
 
     <!-- Main Content -->
@@ -217,7 +249,8 @@
     <!-- Footer -->
     <footer class="main-footer">
         <div class="footer-buttons">
-            <a href="https://chat.whatsapp.com/IdHabhzGER3KrUFLzwmInA?s=cl&p=a&ilr=2" class="footer-btn whatsapp-btn" target="_blank" rel="noopener">
+            <a href="https://chat.whatsapp.com/IdHabhzGER3KrUFLzwmInA?s=cl&p=a&ilr=2" class="footer-btn whatsapp-btn"
+                target="_blank" rel="noopener">
                 <span class="btn-icon">&#128172;</span>
                 <span>Join our WhatsApp community</span>
             </a>
@@ -235,4 +268,5 @@
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     {% block extra_js %}{% endblock %}
 </body>
+
 </html>
